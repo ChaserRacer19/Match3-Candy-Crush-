@@ -1,0 +1,60 @@
+BeginGameState = Class{__includes = BaseState}
+
+
+local postions = {}
+
+function BeginGameState:init()
+    
+    -- start our transition alpha at full, so we fade in
+    self.opacity = 1
+
+
+    self.LableY = -64
+end
+
+function BeginGameState:enter(params)
+    self.level = params.level
+
+    self.board = Board(VIRTUAL_WIDTH - 272, 16,self.level)
+
+    Timer.tween(1, {
+        [self] = {opacity = 0}
+    })
+    :finish(function()
+        Timer.tween(0.25, {
+            [self] = {LableY = VIRTUAL_HEIGHT/2 - 8}
+        })
+        :finish(function ()
+            Timer.after(1, function ()
+                Timer.tween(0.25,{
+                    [self] = {LableY = VIRTUAL_HEIGHT +30}
+                })
+                :finish(function ()
+                    gStateMachine:change('play',{
+                        level = self.level,
+                        board = self.board
+                    })
+                end)
+            end)
+        end)
+
+
+    end)
+end
+
+function BeginGameState:update(dt)
+    Timer.update(dt)
+end
+
+function BeginGameState:render()
+    love.graphics.setColor(1,1,1,self.opacity)
+    love.graphics.rectangle('fill',0,0,VIRTUAL_WIDTH,VIRTUAL_HEIGHT)
+
+    self.board:render()
+
+    love.graphics.setColor(95/255, 205/255, 228/255, 200/255)
+    love.graphics.rectangle('fill', 0, self.LableY - 8, VIRTUAL_WIDTH, 48)
+    love.graphics.setColor(1, 1, 1, 1)
+    love.graphics.setFont(gFonts['large'])
+    love.graphics.printf('Level ' .. tostring(self.level), 0, self.LableY, VIRTUAL_WIDTH, 'center')
+end
